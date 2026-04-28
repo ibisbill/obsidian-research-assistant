@@ -1,4 +1,4 @@
-# Research Paper Assistant
+# Obsidian Paper Reading Assistant
 
 An Obsidian plugin that analyzes research PDFs with AI and gives you:
 
