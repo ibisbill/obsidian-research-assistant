@@ -83,7 +83,7 @@ export default class ResearchPaperPlugin extends Plugin {
 
     // ── Step display ─────────────────────────────────────────────────────────
     view.startAnalysisProgress();
-    view.addStep("pdf", `📄 提取 PDF 文本 · ${file.basename}`);
+    view.addStep("pdf", `📄 Extracting PDF text · ${file.basename}`);
 
     // ── 1. Extract PDF ───────────────────────────────────────────────────────
     let extraction;
@@ -93,7 +93,7 @@ export default class ResearchPaperPlugin extends Plugin {
         file,
         this.manifest.dir ?? ".obsidian/plugins/research-paper-assistant"
       );
-      view.completeStep("pdf", `· ${extraction.totalPages} 页`);
+      view.completeStep("pdf", `· ${extraction.totalPages} pages`);
     } catch (e) {
       view.failStep("pdf", (e as Error).message);
       new Notice(`❌ Failed to read PDF: ${(e as Error).message}`);
@@ -101,8 +101,8 @@ export default class ResearchPaperPlugin extends Plugin {
     }
 
     // ── 2. Stream AI analysis ────────────────────────────────────────────────
-    view.addStep("ai", "🤖 AI 分析中 · 流式输出");
-    view.startRawStream("AI 原始响应");
+    view.addStep("ai", "🤖 Calling AI · streaming");
+    view.startRawStream("Raw AI response");
 
     let rawResponse = "";
     try {
@@ -115,7 +115,7 @@ export default class ResearchPaperPlugin extends Plugin {
         rawResponse += token;
         view.appendRawToken(token);
       }
-      view.completeStep("ai", `· ${rawResponse.length} 字符`);
+      view.completeStep("ai", `· ${rawResponse.length} chars`);
     } catch (e) {
       view.failStep("ai", (e as Error).message);
       new Notice(`❌ AI analysis failed: ${(e as Error).message}`);
@@ -123,12 +123,12 @@ export default class ResearchPaperPlugin extends Plugin {
     }
 
     // ── 3. Parse response ────────────────────────────────────────────────────
-    view.addStep("parse", "🗂 解析分析结果");
+    view.addStep("parse", "🗂 Parsing response");
     const analysis = this.parseAnalysisResponse(rawResponse, extraction, file);
     view.completeStep("parse");
 
     // ── 4. Create note ───────────────────────────────────────────────────────
-    view.addStep("note", "📝 创建笔记");
+    view.addStep("note", "📝 Creating note");
     let notePath: string;
     try {
       notePath = await this.createAnalysisNote(file, analysis);
@@ -187,25 +187,25 @@ export default class ResearchPaperPlugin extends Plugin {
       ``,
       `# ${analysis.title}`,
       ``,
-      `## 思维导图`,
+      `## Mind Map`,
       ``,
       "```mermaid",
       analysis.mindMapMermaid,
       "```",
       ``,
-      `## 摘要`,
+      `## Summary`,
       ``,
       analysis.summary,
       ``,
-      `## 核心贡献`,
+      `## Key Contributions`,
       ``,
       contributions,
       ``,
       `---`,
       ``,
-      `## 对话记录`,
+      `## Chat Log`,
       ``,
-      `> 在右侧面板与论文对话，对话记录将追加到此处。`,
+      `> Chat with the paper in the right-side panel — exchanges are appended here automatically.`,
       ``,
     ].join("\n");
 

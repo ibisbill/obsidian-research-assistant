@@ -1,35 +1,25 @@
 # Research Paper Assistant
 
-An Obsidian plugin that lets you drop in a research PDF and instantly get:
+An Obsidian plugin that analyzes research PDFs with AI and gives you:
 
-- 📊 **Mind map** — auto-generated Mermaid diagram saved directly into a Markdown note
-- 💬 **Interactive Q&A** — chat with the paper using full-text context, streamed in real time
-- 📝 **Auto-note** — creates a `Paper Title.md` in the same folder as the PDF, with mind map + summary + chat log
-- 🖍 **PDF++ integration** — when the AI quotes a passage, a one-click button highlights it in PDF++
+- 📊 **Mind map** — auto-generated Mermaid diagram saved into a Markdown note
+- 💬 **Interactive Q&A** — chat with the paper using full-text context, streamed word-by-word
+- 📝 **Auto-note** — creates a `Paper Title.md` in the same folder as the PDF, containing mind map + summary + chat log
+- 🖍 **PDF++ integration** — one-click button to highlight quoted passages in PDF++
+- 📡 **Live progress panel** — watch each analysis step and the raw AI stream as it happens
 
 Supports **Anthropic Claude**, **OpenAI**, any **OpenAI-compatible endpoint** (vLLM, Ollama, LM Studio), and **Anthropic-compatible proxies**.
 
 ---
 
-## Screenshot
+## How it works
 
-```
-┌────────────────────────────────────────┐
-│  Research Chat                          │
-│  📄 Self-Distillation Zero · 31 pages  │  [Open note ↗]
-│  [核心贡献?] [实验设计] [局限性?] ...  │  ← quick chips
-├────────────────────────────────────────┤
-│  ✅ 📄 提取 PDF 文本 · 31 页            │
-│  ✅ 🤖 AI 分析中 · 流式输出 · 4821 字符│
-│     AI 原始响应 ▸  (expandable)         │
-│  ✅ 🗂 解析分析结果                      │
-│  ✅ 📝 创建笔记                          │
-├────────────────────────────────────────┤
-│  [input box]                    [发送]  │
-└────────────────────────────────────────┘
-```
+1. Right-click a PDF in your vault → **Research Assistant: Analyze paper**
+2. The right-side chat panel shows live progress while the AI reads the paper
+3. A `Paper Title.md` note is created (same folder as the PDF) with a Mermaid mind map, summary, and key contributions
+4. Chat freely in the panel — every exchange is appended to the note automatically
 
-The generated note looks like:
+### Generated note
 
 ~~~markdown
 ---
@@ -41,14 +31,14 @@ pages: 31
 
 # Self-Distillation Zero
 
-## 思维导图
+## Mind Map
 
 ```mermaid
 mindmap
   root((Self-Distillation Zero))
     Core Problem
       Sparse supervision cost
-      No external teacher
+      No external teacher needed
     Methodology
       Phase 1 SRT training
       Phase 2 self-distillation
@@ -60,15 +50,26 @@ mindmap
       Limitations in coverage
 ```
 
-## 摘要
+## Summary
 ...
 
-## 核心贡献
+## Key Contributions
 - ...
 
-## 对话记录
+## Chat Log
 ...
 ~~~
+
+### Live progress panel
+
+```
+⟳ Analyzing…
+✅ 📄 PDF extracted · 31 pages
+⋯ 🤖 Calling AI · streaming         ← animates while waiting
+   Raw AI response ▸                 ← expand to watch tokens arrive
+✅ 🗂 Response parsed
+✅ 📝 Note created · Reasoning/Self-Distillation Zero.md
+```
 
 ---
 
@@ -77,27 +78,21 @@ mindmap
 ### Requirements
 
 - Obsidian **1.4.0** or later (desktop only)
-- Node.js **18+** (for building from source)
+- Node.js **18+** for building from source
 - An API key for Anthropic, OpenAI, or a compatible proxy
 
 ### Build from source
 
 ```bash
-# 1. Clone the repo
 git clone https://github.com/ibisbill/obsidian-research-assistant.git
 cd obsidian-research-assistant
-
-# 2. Install dependencies
 npm install
-
-# 3. Build
 npm run build        # produces main.js
 ```
 
-### Install into Obsidian
+### Copy into your vault
 
 ```bash
-# Copy these three files into your vault's plugin folder:
 VAULT="/path/to/your/vault"
 PLUGIN="$VAULT/.obsidian/plugins/research-paper-assistant"
 mkdir -p "$PLUGIN"
@@ -106,94 +101,99 @@ cp main.js manifest.json styles.css "$PLUGIN/"
 
 Then in Obsidian:
 
-1. **Settings → Community plugins** → turn off Safe mode (if needed)
-2. Find **Research Paper Assistant** in the Installed plugins list → enable it
+1. **Settings → Community plugins** → disable Safe mode if needed
+2. Scroll to **Research Paper Assistant** in the Installed plugins list → enable it
 
 ---
 
 ## Configuration
 
-Open **Settings → Research Paper Assistant** and fill in:
+Open **Settings → Research Paper Assistant**:
 
 | Setting | Description |
 |---------|-------------|
 | **API provider** | `Anthropic` / `OpenAI` / `Custom` |
 | **API key** | Your key for the chosen provider |
 | **Model** | e.g. `claude-3-5-sonnet-20241022` or `gpt-4o` |
-| **Custom endpoint** | Full URL for custom/proxy endpoints (see below) |
-| **Response language** | `中文` / `English` / `Auto` |
-| **Max context chars** | How much of the paper to send (default 80 000) |
-| **Stream responses** | Show AI output word-by-word |
+| **Custom endpoint** | Full URL for proxy/custom endpoints (see below) |
+| **Response language** | `Chinese` / `English` / `Auto` |
+| **Max context chars** | How much of the paper to include (default 80 000) |
+| **Stream responses** | Show AI output word-by-word in real time |
 | **PDF++ integration** | Enable one-click annotation in PDF++ |
 
-Click **Test** to verify your connection before analysing papers.
+Click **Test** to verify your connection before analyzing papers.
 
-### Provider-specific setup
+### Provider examples
 
 **Anthropic (Claude)**
 ```
-Provider:  Anthropic
-API key:   sk-ant-...
-Model:     claude-3-5-sonnet-20241022
+Provider : Anthropic
+API key  : sk-ant-...
+Model    : claude-3-5-sonnet-20241022
 ```
 
 **OpenAI**
 ```
-Provider:  OpenAI
-API key:   sk-...
-Model:     gpt-4o
+Provider : OpenAI
+API key  : sk-...
+Model    : gpt-4o
 ```
 
-**Anthropic-compatible proxy** (e.g. a self-hosted or third-party Claude gateway)
+**Anthropic-compatible proxy** (any Claude gateway)
 ```
-Provider:         Custom
-API key:          <proxy key>
-Model:            claude-3-5-sonnet-20241022
-Custom endpoint:  https://your-proxy.com/v1/messages
+Provider         : Custom
+API key          : <proxy key>
+Model            : claude-3-5-sonnet-20241022
+Custom endpoint  : https://your-proxy.com/v1/messages
 ```
-The plugin auto-detects Anthropic wire format when the model name starts with `claude`.
+The plugin automatically uses Anthropic wire format (x-api-key header) when the model name starts with `claude`.
 
-**OpenAI-compatible endpoint** (Ollama, vLLM, LM Studio, etc.)
+**OpenAI-compatible endpoint** (Ollama, vLLM, LM Studio…)
 ```
-Provider:         Custom
-API key:          <key or "ollama">
-Model:            llama3 (or whatever model you pulled)
-Custom endpoint:  http://localhost:11434/v1/chat/completions
+Provider         : Custom
+API key          : ollama   (or whatever your server expects)
+Model            : llama3
+Custom endpoint  : http://localhost:11434/v1/chat/completions
 ```
 
 ---
 
 ## Usage
 
-### Analyzing a paper
+### Trigger analysis
 
-Three ways to trigger analysis:
-
-| Method | How |
-|--------|-----|
+| Method | Steps |
+|--------|-------|
 | **Right-click** | Right-click any PDF in the file explorer → *Research Assistant: Analyze paper* |
-| **Command palette** | `Cmd/Ctrl + P` → *Analyze current PDF* (when a PDF is the active file) |
-| **Ribbon icon** | Click the 🧠 icon in the left sidebar |
+| **Command palette** | `Cmd/Ctrl + P` → *Analyze current PDF* (PDF must be the active file) |
+| **Ribbon icon** | Click the brain icon in the left sidebar |
 
-During analysis the right-side **Research Chat** panel shows live progress:
+### Chat panel
 
-```
-✅ 📄 PDF extracted · 31 pages
-⋯ 🤖 Calling AI…          ← animated while waiting
-   AI raw response ▸        ← expand to watch tokens stream in
-✅ 🗂 Response parsed
-✅ 📝 Note created
-```
-
-### After analysis
-
-- The generated `Paper Title.md` opens in the main editor — the Mermaid mind map renders natively.
-- The **Research Chat** panel is ready for questions.
-- Every Q&A exchange is automatically appended to the `## 对话记录` section of the note.
+- **Quick chips** at the top let you ask common questions in one click
+- Type freely in the input box; press **Enter** to send, **Shift+Enter** for a new line
+- Every answer is automatically appended to the `## Chat Log` section of the note
+- Use the **Copy** button on any bubble to copy the text
 
 ### PDF++ annotation
 
-When the AI quotes a specific passage with `【quote】…【/quote】` markers, a **"Highlight in PDF++"** button appears. Clicking it triggers PDF++'s highlight API (requires PDF++ ≥ 0.40).
+When the AI quotes a specific passage (`【quote】…【/quote】`), a **Highlight in PDF++** button appears. Clicking it calls PDF++'s highlight API to mark the passage in the open PDF viewer. Requires PDF++ ≥ 0.40.
+
+---
+
+## Project layout
+
+```
+src/
+├── main.ts            Plugin entry — commands, ribbon, file-menu, analysis pipeline
+├── settings.ts        Settings tab UI
+├── types.ts           Shared TypeScript interfaces and defaults
+├── pdf-processor.ts   PDF text extraction via pdfjs-dist 3.x (no separate worker needed)
+├── ai-client.ts       Streaming API client — Anthropic, OpenAI, and custom endpoints
+└── research-view.ts   Sidebar view — live progress traces + multi-turn chat
+styles.css             UI styles (adapts to Obsidian light/dark themes)
+manifest.json
+```
 
 ---
 
@@ -201,21 +201,7 @@ When the AI quotes a specific passage with `【quote】…【/quote】` markers,
 
 ```bash
 npm run dev      # watch mode with inline source maps
-npm run build    # production build
-```
-
-**Project layout:**
-
-```
-src/
-├── main.ts            Plugin entry, commands, ribbon, file-menu
-├── settings.ts        Settings tab UI
-├── types.ts           Shared TypeScript interfaces
-├── pdf-processor.ts   PDF text extraction (pdfjs-dist 3.x)
-├── ai-client.ts       Streaming API client (Anthropic / OpenAI / custom)
-└── research-view.ts   Sidebar view — live progress + chat
-styles.css
-manifest.json
+npm run build    # minified production build → main.js
 ```
 
 ---

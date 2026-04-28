@@ -62,16 +62,16 @@ export class ResearchView extends ItemView {
 
     const chips = root.createDiv({ cls: "rpa-chips" });
     const suggestions = [
-      "这篇论文的核心贡献是什么？",
-      "详细解释一下实验设计",
-      "有哪些局限性？",
-      "和已有方法相比有什么优势？",
-      "总结一下方法论",
+      "What are the core contributions?",
+      "Explain the experimental design",
+      "What are the limitations?",
+      "How does this compare to prior work?",
+      "Summarize the methodology",
     ];
     for (const s of suggestions) {
       const chip = chips.createEl("button", { cls: "rpa-chip", text: s });
       chip.addEventListener("click", () => {
-        if (!this.analysis) { new Notice("请先分析一篇 PDF。"); return; }
+        if (!this.analysis) { new Notice("Please analyze a PDF first."); return; }
         this.inputEl.value = s;
         this.submitMessage();
       });
@@ -80,13 +80,13 @@ export class ResearchView extends ItemView {
     this.messagesEl = root.createDiv({ cls: "rpa-messages" });
     this.messagesEl.createDiv({
       cls: "rpa-placeholder",
-      text: '右键点击 vault 中的 PDF → "Research Assistant: Analyze paper" 开始分析',
+      text: 'Right-click a PDF in the file explorer → "Research Assistant: Analyze paper"',
     });
 
     const inputRow = root.createDiv({ cls: "rpa-input-row" });
     this.inputEl = inputRow.createEl("textarea", {
       cls: "rpa-input",
-      placeholder: "问任何关于这篇论文的问题… (Enter 发送, Shift+Enter 换行)",
+      placeholder: "Ask anything about this paper… (Enter to send, Shift+Enter for newline)",
     });
     this.inputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -97,7 +97,7 @@ export class ResearchView extends ItemView {
 
     this.sendBtn = inputRow.createEl("button", {
       cls: "rpa-send-btn",
-      text: "发送",
+      text: "Send",
     });
     this.sendBtn.addEventListener("click", () => this.submitMessage());
   }
@@ -114,7 +114,7 @@ export class ResearchView extends ItemView {
     });
 
     const title = this.progressBubble.createDiv({ cls: "rpa-progress-title" });
-    title.createSpan({ text: "⟳ 分析中…" });
+    title.createSpan({ text: "⟳ Analyzing…" });
   }
 
   addStep(id: string, text: string): void {
@@ -145,7 +145,7 @@ export class ResearchView extends ItemView {
   }
 
   /** Open a collapsible raw-stream panel and start piping tokens into it */
-  startRawStream(label = "AI 原始输出"): void {
+  startRawStream(label = "Raw AI output"): void {
     if (!this.progressBubble) return;
     const details = this.progressBubble.createEl("details", {
       cls: "rpa-raw-details",
@@ -168,7 +168,7 @@ export class ResearchView extends ItemView {
   finishRawStream(): void {
     if (!this.progressBubble) return;
     const title = this.progressBubble.querySelector(".rpa-progress-title");
-    if (title) title.textContent = "✅ 分析完成";
+    if (title) title.textContent = "✅ Analysis complete";
   }
 
   // ── Load completed analysis ───────────────────────────────────────────────────
@@ -226,7 +226,7 @@ export class ResearchView extends ItemView {
     const text = this.inputEl.value.trim();
     if (!text || this.isStreaming) return;
     if (!this.analysis) {
-      new Notice("请先分析一篇 PDF。");
+      new Notice("Please analyze a PDF first.");
       return;
     }
 
@@ -278,7 +278,7 @@ export class ResearchView extends ItemView {
     } finally {
       this.isStreaming = false;
       this.sendBtn.disabled = false;
-      this.sendBtn.textContent = "发送";
+      this.sendBtn.textContent = "Send";
       this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
     }
   }
