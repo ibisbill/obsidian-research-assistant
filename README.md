@@ -175,25 +175,9 @@ Custom endpoint  : http://localhost:11434/v1/chat/completions
 - Every answer is automatically appended to the `## Chat Log` section of the note
 - Use the **Copy** button on any bubble to copy the text
 
-### PDF++ annotation
+### PDF++ 
 
 When the AI quotes a specific passage (`【quote】…【/quote】`), a **Highlight in PDF++** button appears. Clicking it calls PDF++'s highlight API to mark the passage in the open PDF viewer. Requires PDF++ ≥ 0.40.
-
----
-
-## Project layout
-
-```
-src/
-├── main.ts            Plugin entry — commands, ribbon, file-menu, analysis pipeline
-├── settings.ts        Settings tab UI
-├── types.ts           Shared TypeScript interfaces and defaults
-├── pdf-processor.ts   PDF text extraction via pdfjs-dist 3.x (no separate worker needed)
-├── ai-client.ts       Streaming API client — Anthropic, OpenAI, and custom endpoints
-└── research-view.ts   Sidebar view — live progress traces + multi-turn chat
-styles.css             UI styles (adapts to Obsidian light/dark themes)
-manifest.json
-```
 
 ---
 
