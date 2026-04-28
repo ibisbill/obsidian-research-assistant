@@ -1,0 +1,10 @@
+{
+  "id": "research-paper-assistant",
+  "name": "Research Paper Assistant",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "AI-powered research paper analysis: mind maps, interactive Q&A, and PDF++ annotation integration",
+  "author": "ibisbill",
+  "authorUrl": "https://github.com/ibisbill",
+  "isDesktopOnly": true
+}

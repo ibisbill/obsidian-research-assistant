@@ -1,0 +1,10 @@
+{
+  "apiProvider": "anthropic",
+  "apiKey": "YOUR_API_KEY_HERE",
+  "model": "claude-3-5-sonnet-20241022",
+  "customEndpoint": "",
+  "responseLanguage": "zh",
+  "maxContextChars": 80000,
+  "streamResponses": true,
+  "pdfPlusIntegration": true
+}
